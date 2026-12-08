@@ -15,6 +15,8 @@ const {
 const { createTimer } = require('./timer');
 const { createSettingsStore } = require('./settings');
 const { describePhaseComplete } = require('./notify');
+const { createTray } = require('./tray');
+const { tooltipFor } = require('./tray-text');
 
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -25,6 +27,7 @@ const APP_ID = 'com.pomodoromini.app';
 let win = null;
 let store = null;
 let timer = null;
+let tray = null;
 let tickTimer = null;
 let boundsTimer = null;
 let lastSessionKey = '';
@@ -51,8 +54,12 @@ function statePayload() {
 }
 
 function pushState() {
+  const payload = statePayload();
   if (win && !win.isDestroyed()) {
-    win.webContents.send('state', statePayload());
+    win.webContents.send('state', payload);
+  }
+  if (tray) {
+    tray.setTooltip(tooltipFor(payload));
   }
 }
 
@@ -95,6 +102,47 @@ function toggleTimer() {
   timer.toggle();
   persistSession(true);
   pushState();
+}
+
+function resetTimer() {
+  if (!timer) return;
+  timer.reset();
+  persistSession(true);
+  pushState();
+}
+
+function skipTimer() {
+  if (!timer) return;
+  timer.skip();
+  persistSession(true);
+  pushState();
+}
+
+function showWindow() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function openSettings() {
+  showWindow();
+  if (win && !win.isDestroyed()) win.webContents.send('open-settings');
+}
+
+function createTrayIcon() {
+  tray = createTray({
+    tooltip: tooltipFor(statePayload()),
+    onToggle: toggleTimer,
+    onSkip: skipTimer,
+    onReset: resetTimer,
+    onSettings: openSettings,
+    onShow: showWindow,
+    onQuit: () => {
+      isQuitting = true;
+      app.quit();
+    },
+  });
 }
 
 function createWindow() {
@@ -193,6 +241,14 @@ function registerIpc() {
     if (currentHeight !== target) win.setSize(WIDTH, target);
   });
 
+  ipcMain.on('tray:icon', (_event, dataUrl) => {
+    if (tray && typeof dataUrl === 'string') tray.setIcon(dataUrl);
+  });
+
+  ipcMain.on('menu:popup', () => {
+    if (tray) tray.popup();
+  });
+
   ipcMain.on('app:quit', () => {
     isQuitting = true;
     app.quit();
@@ -213,6 +269,7 @@ function init() {
   });
 
   createWindow();
+  createTrayIcon();
   registerIpc();
 
   tickTimer = setInterval(() => {
@@ -249,6 +306,10 @@ app.on('before-quit', () => {
   isQuitting = true;
   clearInterval(tickTimer);
   persistSession(true);
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
 });
 
 app.on('will-quit', () => {

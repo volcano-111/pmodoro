@@ -140,3 +140,20 @@ test('10 个番茄点不溢出', async ({ page }) => {
   expect(overflow).toBe(false);
   await shot(page, 'dots-10.png');
 });
+
+test('托盘图标为 32×32 PNG', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const url = window.__pomodoro.renderTrayIcon({ minutes: 24, phase: 'focus' });
+    const image = new Image();
+    const loaded = new Promise((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = reject;
+    });
+    image.src = url;
+    await loaded;
+    return { url, width: image.naturalWidth, height: image.naturalHeight };
+  });
+  expect(result.url.startsWith('data:image/png')).toBe(true);
+  expect(result.width).toBe(32);
+  expect(result.height).toBe(32);
+});
