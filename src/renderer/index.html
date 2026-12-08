@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    <title>番茄钟 Mini</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app" data-phase="focus" data-status="ready">
+      <header>
+        <span id="phase-label" data-testid="phase-label">专注</span>
+        <div class="actions">
+          <button id="btn-settings" data-testid="btn-settings" type="button" aria-label="设置" title="设置">⚙</button>
+          <button id="btn-hide" data-testid="btn-hide" type="button" aria-label="隐藏到托盘" title="隐藏到托盘">×</button>
+        </div>
+      </header>
+
+      <main>
+        <div id="time" data-testid="time" title="点击开始/暂停">25:00</div>
+        <div id="dots" data-testid="dots" aria-hidden="true"></div>
+        <div class="progress">
+          <div id="progress-bar" data-testid="progress-bar"></div>
+        </div>
+      </main>
+
+      <section id="settings-panel" data-testid="settings-panel" hidden>
+        <label>专注<input id="focusMin" type="number" min="1" max="120" step="1" /></label>
+        <label>短休<input id="shortBreakMin" type="number" min="1" max="30" step="1" /></label>
+        <label>长休<input id="longBreakMin" type="number" min="1" max="60" step="1" /></label>
+        <label>长休间隔<input id="longBreakEvery" type="number" min="1" max="10" step="1" /></label>
+        <label class="check"><input id="autoStart" type="checkbox" />自动开始下一段</label>
+        <label class="check"><input id="sound" type="checkbox" />提示音</label>
+      </section>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

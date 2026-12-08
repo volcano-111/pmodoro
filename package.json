@@ -1,0 +1,22 @@
+{
+  "name": "pomodoro-mini",
+  "version": "0.1.0",
+  "productName": "番茄钟 Mini",
+  "description": "极简置顶番茄钟：25/5/15 自动循环、托盘常驻、到点通知",
+  "author": "OpenCode",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "screens": "playwright test test/screens.spec.js",
+    "dist:win": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "playwright": "1.65.2"
+  }
+}

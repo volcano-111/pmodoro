@@ -1,0 +1,17 @@
+appId: com.pomodoromini.app
+productName: 番茄钟 Mini
+directories:
+  output: dist
+files:
+  - src/**/*
+  - package.json
+win:
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
