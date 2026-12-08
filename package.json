@@ -9,7 +9,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/timer.test.js test/settings.test.js test/notify.test.js test/tray-text.test.js test/window-position.test.js",
     "screens": "playwright test test/screens.spec.js",
     "dist:win": "electron-builder --win nsis portable"
   },

@@ -17,7 +17,7 @@ Windows 上的极简置顶番茄钟：25 分钟专注 / 5 分钟短休 / 每 4 �
 
 ## 开发
 
-需要 Node.js 20+（开发时使用 Node 24）。
+需要 Node.js 22.12+（推荐 24，CI 使用 24）。
 
 ```bash
 npm install        # 安装 electron / electron-builder / playwright
@@ -33,6 +33,23 @@ npx playwright install chromium
 ```
 
 ## Windows 打包
+
+### 方式一：GitHub Actions（Windows 上不需要装 Node）
+
+仓库自带 `.github/workflows/build-windows.yml`：
+
+1. 打开仓库的 **Actions → Build Windows → Run workflow**
+2. 约 2–3 分钟后，在该次运行页面底部下载 `pomodoro-mini-windows` 压缩包
+3. 解压得到 `番茄钟 Mini Setup 0.1.0.exe`（安装版）和 portable exe
+
+推 `v*` 标签会自动打包，并把两个 exe 挂到对应的 GitHub Release 上：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+### 方式二：在 Windows 本地打包
 
 在 **Windows** 机器上执行：
 
