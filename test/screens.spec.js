@@ -50,9 +50,10 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 180 });
   await page.addInitScript(() => {
     window.__calls = [];
+    window.__phaseCallbacks = [];
     window.pomodoro = {
       onState: () => {},
-      onPhaseComplete: () => {},
+      onPhaseComplete: (cb) => window.__phaseCallbacks.push(cb),
       getSettings: async () => ({}),
       updateSettings: async () => ({}),
       toggle: async () => {},
@@ -61,6 +62,7 @@ test.beforeEach(async ({ page }) => {
       hideWindow: () => {},
       sendTrayIcon: () => {},
       setPanelOpen: () => {},
+      showContextMenu: () => {},
       quit: () => {},
     };
   });
@@ -156,4 +158,13 @@ test('托盘图标为 32×32 PNG', async ({ page }) => {
   expect(result.url.startsWith('data:image/png')).toBe(true);
   expect(result.width).toBe(32);
   expect(result.height).toBe(32);
+});
+
+test('阶段结束触发窗口边框闪烁', async ({ page }) => {
+  await page.evaluate((p) => window.__pomodoro.applyState(p), payload());
+  await expect(page.locator('#app')).not.toHaveClass(/flash/);
+  await page.evaluate(() => {
+    window.__phaseCallbacks.forEach((cb) => cb({ from: 'focus', to: 'shortBreak', completed: true }));
+  });
+  await expect(page.locator('#app')).toHaveClass(/flash/);
 });

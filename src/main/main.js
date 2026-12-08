@@ -17,6 +17,7 @@ const { createSettingsStore } = require('./settings');
 const { describePhaseComplete } = require('./notify');
 const { createTray } = require('./tray');
 const { tooltipFor } = require('./tray-text');
+const { clampRect, panelBounds } = require('./window-position');
 
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -30,19 +31,15 @@ let timer = null;
 let tray = null;
 let tickTimer = null;
 let boundsTimer = null;
+let panelState = null;
 let lastSessionKey = '';
 let isQuitting = false;
 
-function clampPosition(x, y) {
-  const area = screen.getPrimaryDisplay().workArea;
-  return {
-    x: Math.min(Math.max(x, area.x), area.x + area.width - WIDTH),
-    y: Math.min(Math.max(y, area.y), area.y + area.height - HEIGHT),
-  };
+function workAreaFor(point) {
+  return screen.getDisplayNearestPoint(point).workArea;
 }
 
-function defaultPosition() {
-  const area = screen.getPrimaryDisplay().workArea;
+function defaultPosition(area) {
   return {
     x: area.x + area.width - WIDTH - MARGIN,
     y: area.y + area.height - HEIGHT - MARGIN,
@@ -147,7 +144,13 @@ function createTrayIcon() {
 
 function createWindow() {
   const saved = store.loadWindowBounds();
-  const position = saved ? clampPosition(saved.x, saved.y) : defaultPosition();
+  let position;
+  if (saved) {
+    position = clampRect(saved, workAreaFor({ x: saved.x, y: saved.y }));
+  } else {
+    const area = screen.getPrimaryDisplay().workArea;
+    position = defaultPosition(area);
+  }
 
   win = new BrowserWindow({
     x: position.x,
@@ -236,9 +239,28 @@ function registerIpc() {
 
   ipcMain.on('panel:open', (_event, open) => {
     if (!win || win.isDestroyed()) return;
-    const target = open ? PANEL_HEIGHT : HEIGHT;
-    const [, currentHeight] = win.getSize();
-    if (currentHeight !== target) win.setSize(WIDTH, target);
+    const current = win.getBounds();
+    const area = workAreaFor(current);
+
+    if (open) {
+      if (panelState) return;
+      const placed = panelBounds(current, area, PANEL_HEIGHT);
+      panelState = {
+        anchor: { x: current.x, y: current.y, width: WIDTH, height: HEIGHT },
+        placed,
+      };
+      win.setBounds(placed);
+      return;
+    }
+
+    let next;
+    if (panelState && current.x === panelState.placed.x && current.y === panelState.placed.y) {
+      next = panelBounds(panelState.anchor, area, HEIGHT);
+    } else {
+      next = clampRect({ x: current.x, y: current.y, width: WIDTH, height: HEIGHT }, area);
+    }
+    panelState = null;
+    win.setBounds(next);
   });
 
   ipcMain.on('tray:icon', (_event, dataUrl) => {

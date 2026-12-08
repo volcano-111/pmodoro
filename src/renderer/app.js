@@ -164,9 +164,16 @@
     }
   }
 
+  function triggerFlash() {
+    app.classList.remove('flash');
+    void app.offsetWidth;
+    app.classList.add('flash');
+  }
+
   $('btn-settings').addEventListener('click', () => setPanelOpen(panel.hidden));
   $('btn-hide').addEventListener('click', () => call('hideWindow'));
   timeEl.addEventListener('click', () => call('toggle'));
+  app.addEventListener('animationend', () => app.classList.remove('flash'));
 
   panel.addEventListener('change', () => {
     if (window.pomodoro && typeof window.pomodoro.updateSettings === 'function') {
@@ -209,6 +216,7 @@
     }
     if (typeof window.pomodoro.onPhaseComplete === 'function') {
       window.pomodoro.onPhaseComplete(() => {
+        triggerFlash();
         if (!current || !current.settings || current.settings.sound !== false) playChime();
       });
     }
